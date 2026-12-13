@@ -1,0 +1,370 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Pillar 0: Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Core Security Primitives
+    // -------------------------------------------------------------------------
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // Server-side domain & email verification enforcement:
+    // Strictly requires a verified email ending in exact @vitapstudent.ac.in
+    function isVitapVerified() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email is string
+        && request.auth.token.email.size() >= 20
+        && request.auth.token.email.size() <= 120
+        && request.auth.token.email.lower().matches('^[^@\\s]+@vitapstudent\\.ac\\.in$');
+    }
+
+    function isValidHostel(val) {
+      return val is string && val in [
+        'MH-1', 'MH-2', 'MH-3', 'MH-4', 'MH-5', 'MH-6', 'MH-7', 'MH-8',
+        'LH-1', 'LH-2', 'LH-3', 'LH-4', 'Day Scholar'
+      ];
+    }
+
+    function isValidBatch(val) {
+      return val is string && val in [
+        '2025', '2026', '2027', '2028', '2029', '2030', 'PG / Research'
+      ];
+    }
+
+    function isValidCategory(val) {
+      return val is string && val in [
+        'Electronics',
+        'Books & Notes',
+        'Hostel Essentials',
+        'Cycles & Mobility',
+        'Lab & Project Kits',
+        'Apparel & Accessories',
+        'Other'
+      ];
+    }
+
+    function isValidCondition(val) {
+      return val is string && val in ['New', 'Like New', 'Good', 'Fair'];
+    }
+
+    function isValidAvailability(val) {
+      return val is string && val in ['available', 'reserved', 'sold'];
+    }
+
+    function isValidReportReason(val) {
+      return val is string && val in [
+        'Scam or Fraud',
+        'Prohibited Item',
+        'Misleading Listing',
+        'Harassment or Abuse',
+        'Spam or Duplicate',
+        'Impersonation',
+        'Other'
+      ];
+    }
+
+    function isValidLegacyPickupSpot(spot) {
+      return spot is map
+        && spot.keys().hasAll(['label', 'placeId', 'lat', 'lng'])
+        && spot.keys().hasOnly(['label', 'placeId', 'lat', 'lng'])
+        && spot.label is string && spot.label.size() >= 2 && spot.label.size() <= 120
+        && spot.placeId is string && spot.placeId.size() <= 180
+        && spot.lat is number && spot.lat >= -90 && spot.lat <= 90
+        && spot.lng is number && spot.lng >= -180 && spot.lng <= 180;
+    }
+
+    function isValidPickupSpot(spot) {
+      return (spot is string && spot.size() >= 2 && spot.size() <= 120)
+        || isValidLegacyPickupSpot(spot);
+    }
+
+    // -------------------------------------------------------------------------
+    // Entity Validation Blueprints (Anti-Update-Gap)
+    // -------------------------------------------------------------------------
+    function isValidProfile(data, uid) {
+      return data.keys().hasAll(['uid', 'displayName', 'hostelBlock', 'batchYear', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'hostelBlock', 'batchYear', 'updatedAt'])
+        && data.uid is string && data.uid == uid && data.uid == request.auth.uid
+        && data.displayName is string && data.displayName.size() >= 2 && data.displayName.size() <= 60
+        && isValidHostel(data.hostelBlock)
+        && isValidBatch(data.batchYear)
+        && data.updatedAt == request.time;
+    }
+
+    function isValidAccount(data, uid) {
+      return data.keys().hasAll(['uid', 'email', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'email', 'createdAt'])
+        && data.uid is string && data.uid == uid && data.uid == request.auth.uid
+        && data.email is string
+        && data.email.size() >= 20 && data.email.size() <= 120
+        && data.email.lower() == request.auth.token.email.lower()
+        && data.createdAt == request.time;
+    }
+
+    function isValidListing(data) {
+      return data.keys().hasAll([
+          'title', 'description', 'price', 'category', 'condition', 'availability',
+          'photos', 'pickupSpot', 'sellerId', 'sellerName', 'sellerHostel',
+          'sellerBatch', 'campusScope', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'title', 'description', 'price', 'category', 'condition', 'availability',
+          'photos', 'pickupSpot', 'sellerId', 'sellerName', 'sellerHostel',
+          'sellerBatch', 'campusScope', 'createdAt', 'updatedAt'
+        ])
+        && data.title is string && data.title.size() >= 3 && data.title.size() <= 100
+        && data.description is string && data.description.size() >= 10 && data.description.size() <= 1500
+        && data.price is number && data.price >= 0 && data.price <= 500000
+        && isValidCategory(data.category)
+        && isValidCondition(data.condition)
+        && isValidAvailability(data.availability)
+        && data.photos is list && data.photos.size() >= 1 && data.photos.size() <= 5
+        && data.photos[0] is string && data.photos[0].size() >= 1 && data.photos[0].size() <= 500
+        && isValidPickupSpot(data.pickupSpot)
+        && isValidId(data.sellerId) && data.sellerId == request.auth.uid
+        && data.sellerName is string && data.sellerName.size() >= 2 && data.sellerName.size() <= 60
+        && isValidHostel(data.sellerHostel)
+        && isValidBatch(data.sellerBatch)
+        && data.campusScope is string && data.campusScope == 'vitap'
+        && data.createdAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function isValidConversation(data) {
+      return data.keys().hasAll([
+          'listingId', 'listingTitle', 'listingPrice', 'listingPhoto', 'listingAvailability',
+          'sellerId', 'sellerName', 'sellerHostel',
+          'buyerId', 'buyerName', 'buyerHostel',
+          'participantIds', 'lastMessageText', 'lastMessageSenderId', 'lastMessageAt', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'listingId', 'listingTitle', 'listingPrice', 'listingPhoto', 'listingAvailability',
+          'sellerId', 'sellerName', 'sellerHostel',
+          'buyerId', 'buyerName', 'buyerHostel',
+          'participantIds', 'lastMessageText', 'lastMessageSenderId', 'lastMessageAt', 'createdAt'
+        ])
+        && isValidId(data.listingId)
+        && data.listingTitle is string && data.listingTitle.size() >= 1 && data.listingTitle.size() <= 100
+        && data.listingPrice is number && data.listingPrice >= 0 && data.listingPrice <= 500000
+        && data.listingPhoto is string && data.listingPhoto.size() <= 500
+        && isValidAvailability(data.listingAvailability)
+        && isValidId(data.sellerId)
+        && data.sellerName is string && data.sellerName.size() >= 2 && data.sellerName.size() <= 60
+        && isValidHostel(data.sellerHostel)
+        && isValidId(data.buyerId)
+        && data.buyerId != data.sellerId
+        && data.buyerName is string && data.buyerName.size() >= 2 && data.buyerName.size() <= 60
+        && isValidHostel(data.buyerHostel)
+        && data.participantIds is list && data.participantIds.size() == 2
+        && data.participantIds[0] == data.buyerId
+        && data.participantIds[1] == data.sellerId
+        && data.lastMessageText is string && data.lastMessageText.size() <= 1000
+        && data.lastMessageSenderId is string && data.lastMessageSenderId.size() <= 128
+        && data.lastMessageAt == request.time
+        && data.createdAt is timestamp;
+    }
+
+    function isValidMessage(data) {
+      return data.keys().hasAll(['senderId', 'text', 'createdAt'])
+        && data.keys().hasOnly(['senderId', 'text', 'createdAt'])
+        && isValidId(data.senderId) && data.senderId == request.auth.uid
+        && data.text is string && data.text.size() >= 1 && data.text.size() <= 1500
+        && data.createdAt == request.time;
+    }
+
+    function isValidReport(data) {
+      return data.keys().hasAll([
+          'reporterId', 'targetType', 'targetId', 'targetLabel', 'reason', 'details', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'reporterId', 'targetType', 'targetId', 'targetLabel', 'reason', 'details', 'createdAt'
+        ])
+        && isValidId(data.reporterId) && data.reporterId == request.auth.uid
+        && data.targetType is string && data.targetType in ['listing', 'user']
+        && isValidId(data.targetId)
+        && data.targetLabel is string && data.targetLabel.size() >= 1 && data.targetLabel.size() <= 120
+        && isValidReportReason(data.reason)
+        && data.details is string && data.details.size() <= 1000
+        && data.createdAt == request.time;
+    }
+
+    // Master Gate helpers for conversation subcollection
+    function getConversation(conversationId) {
+      return get(/databases/$(database)/documents/conversations/$(conversationId)).data;
+    }
+
+    function isConversationParticipant(conversationId) {
+      let conv = getConversation(conversationId);
+      return conv.buyerId == request.auth.uid || conv.sellerId == request.auth.uid;
+    }
+
+    function isConversationSeller(conversationId) {
+      let conv = getConversation(conversationId);
+      return conv.sellerId == request.auth.uid;
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection Rules
+    // -------------------------------------------------------------------------
+
+    // Public student profile (no emails/PII)
+    match /profiles/{uid} {
+      allow get: if isVitapVerified() && isValidId(uid);
+      allow list: if false;
+      allow create: if isVitapVerified()
+        && isValidId(uid)
+        && uid == request.auth.uid
+        && isValidProfile(incoming(), uid);
+      allow update: if isVitapVerified()
+        && isValidId(uid)
+        && uid == request.auth.uid
+        && isValidProfile(incoming(), uid)
+        && incoming().uid == existing().uid
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'hostelBlock', 'batchYear', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // Private student account (PII isolated strictly to owner)
+    match /accounts/{uid} {
+      allow get: if isVitapVerified() && isValidId(uid) && uid == request.auth.uid;
+      allow list: if false;
+      allow create: if isVitapVerified()
+        && isValidId(uid)
+        && uid == request.auth.uid
+        && isValidAccount(incoming(), uid);
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    // Marketplace listings
+    match /listings/{listingId} {
+      allow get: if isVitapVerified() && isValidId(listingId);
+      allow list: if isVitapVerified() && resource.data.campusScope == 'vitap';
+      allow create: if isVitapVerified()
+        && isValidId(listingId)
+        && isValidListing(incoming())
+        && incoming().pickupSpot is string
+        && incoming().createdAt == request.time
+        && exists(/databases/$(database)/documents/profiles/$(request.auth.uid));
+      allow update: if isVitapVerified()
+        && isValidId(listingId)
+        && isValidListing(incoming())
+        && existing().sellerId == request.auth.uid
+        && incoming().sellerId == existing().sellerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().campusScope == existing().campusScope
+        && (
+          // Action: Edit full listing details
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'description', 'price', 'category', 'condition', 'availability',
+            'photos', 'pickupSpot', 'sellerName', 'sellerHostel', 'sellerBatch', 'updatedAt'
+          ])
+          ||
+          // Action: Quick availability toggle (available / reserved / sold)
+          incoming().diff(existing()).affectedKeys().hasOnly(['availability', 'updatedAt'])
+        );
+      allow delete: if isVitapVerified()
+        && isValidId(listingId)
+        && existing().sellerId == request.auth.uid;
+    }
+
+    // Private 1-to-1 conversations
+    match /conversations/{conversationId} {
+      allow get: if isVitapVerified()
+        && isValidId(conversationId)
+        && (
+          resource == null
+            ? conversationId.matches('^.+__' + request.auth.uid + '$')
+            : (existing().buyerId == request.auth.uid || existing().sellerId == request.auth.uid)
+        );
+      allow list: if isVitapVerified()
+        && request.auth.uid in resource.data.participantIds;
+      allow create: if isVitapVerified()
+        && isValidId(conversationId)
+        && isValidConversation(incoming())
+        && conversationId == incoming().listingId + '__' + request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().buyerId == request.auth.uid
+        && exists(/databases/$(database)/documents/listings/$(incoming().listingId))
+        && get(/databases/$(database)/documents/listings/$(incoming().listingId)).data.sellerId == incoming().sellerId;
+      allow update: if isVitapVerified()
+        && isValidId(conversationId)
+        && isValidConversation(incoming())
+        && (existing().buyerId == request.auth.uid || existing().sellerId == request.auth.uid)
+        && incoming().listingId == existing().listingId
+        && incoming().sellerId == existing().sellerId
+        && incoming().buyerId == existing().buyerId
+        && incoming().participantIds == existing().participantIds
+        && incoming().createdAt == existing().createdAt
+        && (
+          // Action: Update last message preview when sending a message
+          (
+            incoming().lastMessageSenderId == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'lastMessageText', 'lastMessageSenderId', 'lastMessageAt'
+            ])
+          )
+          ||
+          // Action: Seller syncs updated listing availability/price into thread header
+          (
+            existing().sellerId == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'listingTitle', 'listingPrice', 'listingAvailability', 'lastMessageAt'
+            ])
+          )
+        );
+      // Only the listing owner can delete the conversation (removes it for both participants)
+      allow delete: if isVitapVerified()
+        && isValidId(conversationId)
+        && existing().sellerId == request.auth.uid;
+
+      // Messages subcollection (Master Gate checks parent conversation)
+      match /messages/{messageId} {
+        allow get: if isVitapVerified()
+          && isValidId(conversationId)
+          && isValidId(messageId)
+          && isConversationParticipant(conversationId);
+        allow list: if isVitapVerified()
+          && isValidId(conversationId)
+          && isConversationParticipant(conversationId);
+        allow create: if isVitapVerified()
+          && isValidId(conversationId)
+          && isValidId(messageId)
+          && isValidMessage(incoming())
+          && isConversationParticipant(conversationId);
+        allow update: if false;
+        allow delete: if isVitapVerified()
+          && isValidId(conversationId)
+          && isValidId(messageId)
+          && isConversationSeller(conversationId);
+      }
+    }
+
+    // Write-only safety reports
+    match /reports/{reportId} {
+      allow get: if false;
+      allow list: if false;
+      allow create: if isVitapVerified()
+        && isValidId(reportId)
+        && isValidReport(incoming());
+      allow update: if false;
+      allow delete: if false;
+    }
+  }
+}

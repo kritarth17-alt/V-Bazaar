@@ -1,0 +1,8 @@
+{
+  "name": "VIT-AP Campus Marketplace",
+  "description": "A private, student-verified buy-and-sell marketplace for VIT-AP University students with interactive campus pickup maps and private one-to-one messaging.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,0 +1,477 @@
+{
+  "entities": {
+    "StudentProfile": {
+      "title": "StudentProfile",
+      "description": "Public campus seller profile for a verified VIT-AP student. Strictly excludes email addresses and PII.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "hostelBlock": {
+          "type": "string",
+          "enum": [
+            "MH-1",
+            "MH-2",
+            "MH-3",
+            "MH-4",
+            "MH-5",
+            "MH-6",
+            "MH-7",
+            "MH-8",
+            "LH-1",
+            "LH-2",
+            "LH-3",
+            "LH-4",
+            "Day Scholar"
+          ]
+        },
+        "batchYear": {
+          "type": "string",
+          "enum": [
+            "2025",
+            "2026",
+            "2027",
+            "2028",
+            "2029",
+            "2030",
+            "PG / Research"
+          ]
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "hostelBlock",
+        "batchYear",
+        "updatedAt"
+      ]
+    },
+    "PrivateAccount": {
+      "title": "PrivateAccount",
+      "description": "Owner-only private account document storing the verified @vitapstudent.ac.in email address.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 20,
+          "maxLength": 120,
+          "pattern": "^[^@\\s]+@vitapstudent\\.ac\\.in$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "email",
+        "createdAt"
+      ]
+    },
+    "Listing": {
+      "title": "Listing",
+      "description": "A campus marketplace product listing created by a verified VIT-AP student.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 100
+        },
+        "description": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 1500
+        },
+        "price": {
+          "type": "number"
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Electronics",
+            "Books & Notes",
+            "Hostel Essentials",
+            "Cycles & Mobility",
+            "Lab & Project Kits",
+            "Apparel & Accessories",
+            "Other"
+          ]
+        },
+        "condition": {
+          "type": "string",
+          "enum": [
+            "New",
+            "Like New",
+            "Good",
+            "Fair"
+          ]
+        },
+        "availability": {
+          "type": "string",
+          "enum": [
+            "available",
+            "reserved",
+            "sold"
+          ]
+        },
+        "photos": {
+          "type": "array",
+          "description": "Bounded array of 1 to 5 uploaded photo URLs."
+        },
+        "pickupSpot": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Campus pickup landmark name such as MH-5, AB-1, or Rock Plaza."
+        },
+        "sellerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "sellerName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "sellerHostel": {
+          "type": "string",
+          "enum": [
+            "MH-1",
+            "MH-2",
+            "MH-3",
+            "MH-4",
+            "MH-5",
+            "MH-6",
+            "MH-7",
+            "MH-8",
+            "LH-1",
+            "LH-2",
+            "LH-3",
+            "LH-4",
+            "Day Scholar"
+          ]
+        },
+        "sellerBatch": {
+          "type": "string",
+          "enum": [
+            "2025",
+            "2026",
+            "2027",
+            "2028",
+            "2029",
+            "2030",
+            "PG / Research"
+          ]
+        },
+        "campusScope": {
+          "type": "string",
+          "enum": [
+            "vitap"
+          ]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "title",
+        "description",
+        "price",
+        "category",
+        "condition",
+        "availability",
+        "photos",
+        "pickupSpot",
+        "sellerId",
+        "sellerName",
+        "sellerHostel",
+        "sellerBatch",
+        "campusScope",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "Private 1-to-1 buyer-seller conversation tied to a specific marketplace listing.",
+      "type": "object",
+      "properties": {
+        "listingId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "listingTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "listingPrice": {
+          "type": "number"
+        },
+        "listingPhoto": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "listingAvailability": {
+          "type": "string",
+          "enum": [
+            "available",
+            "reserved",
+            "sold"
+          ]
+        },
+        "sellerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "sellerName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "sellerHostel": {
+          "type": "string",
+          "enum": [
+            "MH-1",
+            "MH-2",
+            "MH-3",
+            "MH-4",
+            "MH-5",
+            "MH-6",
+            "MH-7",
+            "MH-8",
+            "LH-1",
+            "LH-2",
+            "LH-3",
+            "LH-4",
+            "Day Scholar"
+          ]
+        },
+        "buyerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "buyerName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "buyerHostel": {
+          "type": "string",
+          "enum": [
+            "MH-1",
+            "MH-2",
+            "MH-3",
+            "MH-4",
+            "MH-5",
+            "MH-6",
+            "MH-7",
+            "MH-8",
+            "LH-1",
+            "LH-2",
+            "LH-3",
+            "LH-4",
+            "Day Scholar"
+          ]
+        },
+        "participantIds": {
+          "type": "array",
+          "description": "Strict two-element participant tuple [buyerId, sellerId]."
+        },
+        "lastMessageText": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "lastMessageSenderId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "lastMessageAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "listingId",
+        "listingTitle",
+        "listingPrice",
+        "listingPhoto",
+        "listingAvailability",
+        "sellerId",
+        "sellerName",
+        "sellerHostel",
+        "buyerId",
+        "buyerName",
+        "buyerHostel",
+        "participantIds",
+        "lastMessageText",
+        "lastMessageSenderId",
+        "lastMessageAt",
+        "createdAt"
+      ]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "An individual message inside a private 1-to-1 conversation.",
+      "type": "object",
+      "properties": {
+        "senderId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "senderId",
+        "text",
+        "createdAt"
+      ]
+    },
+    "SafetyReport": {
+      "title": "SafetyReport",
+      "description": "Write-only safety report filed by a verified student against a listing or user.",
+      "type": "object",
+      "properties": {
+        "reporterId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "targetType": {
+          "type": "string",
+          "enum": [
+            "listing",
+            "user"
+          ]
+        },
+        "targetId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "targetLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "reason": {
+          "type": "string",
+          "enum": [
+            "Scam or Fraud",
+            "Prohibited Item",
+            "Misleading Listing",
+            "Harassment or Abuse",
+            "Spam or Duplicate",
+            "Impersonation",
+            "Other"
+          ]
+        },
+        "details": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "reporterId",
+        "targetType",
+        "targetId",
+        "targetLabel",
+        "reason",
+        "details",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/profiles/{uid}": {
+      "schema": {
+        "$ref": "#/entities/StudentProfile"
+      },
+      "description": "Public campus profiles (name, hostel, batch) without emails."
+    },
+    "/accounts/{uid}": {
+      "schema": {
+        "$ref": "#/entities/PrivateAccount"
+      },
+      "description": "Owner-only private account records isolating verified student email addresses."
+    },
+    "/listings/{listingId}": {
+      "schema": {
+        "$ref": "#/entities/Listing"
+      },
+      "description": "Marketplace product listings posted by verified VIT-AP students."
+    },
+    "/conversations/{conversationId}": {
+      "schema": {
+        "$ref": "#/entities/Conversation"
+      },
+      "description": "Private one-to-one buyer-seller conversation headers linked to listings."
+    },
+    "/conversations/{conversationId}/messages/{messageId}": {
+      "schema": {
+        "$ref": "#/entities/ChatMessage"
+      },
+      "description": "Immutable chat messages within a private conversation."
+    },
+    "/reports/{reportId}": {
+      "schema": {
+        "$ref": "#/entities/SafetyReport"
+      },
+      "description": "Write-only safety reports submitted by verified VIT-AP students."
+    }
+  }
+}
