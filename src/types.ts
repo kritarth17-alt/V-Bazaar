@@ -253,8 +253,7 @@ export function getCategoryFallbackImage(category: ListingCategory): string {
   }
 }
 
-export const HERO_CAMPUS_IMAGE =
-  '/src/assets/images/hero_campus_editorial_1797159299344.jpg';
+export const HERO_CAMPUS_IMAGE = '/assets/aistudio/h_2bba627f.jpg';
 
 export const BRAND_NAME = 'V-Bazaar';
 export const BRAND_LOGO_IMAGE =

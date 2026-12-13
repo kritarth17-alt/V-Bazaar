@@ -6,8 +6,6 @@ import {
   LogOut,
   MailCheck,
   RefreshCw,
-  ShieldCheck,
-  Sparkles,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import {
@@ -170,12 +168,11 @@ export const AuthGate: React.FC = () => {
       <div className="relative lg:col-span-6 xl:col-span-7 bg-botanical-hero rounded-[32px] min-h-[280px] lg:min-h-[calc(100vh-2.5rem)] overflow-hidden flex flex-col justify-between shadow-[0_20px_56px_rgba(16,28,19,0.22)]">
         <img
           src={HERO_CAMPUS_IMAGE}
-          alt="VIT-AP University sunlit campus courtyard and academic walkways"
+          alt="VIT-AP University main campus entrance"
           referrerPolicy="no-referrer"
-          className="absolute inset-0 w-full h-full object-cover opacity-20 mix-blend-luminosity"
+          className="absolute inset-0 w-full h-full object-cover object-center opacity-75"
         />
-        <div className="pointer-events-none absolute -top-24 -right-24 w-96 h-96 rounded-full bg-white/10 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-28 left-1/4 w-[28rem] h-[28rem] rounded-full bg-[#9AB86E]/20 blur-3xl" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0E1A11]/92 via-[#1A2D1A]/45 to-[#101C13]/35" />
 
         <div className="relative z-10 p-6 sm:p-10 lg:p-12">
           <div className="inline-flex items-center gap-3">
@@ -184,35 +181,21 @@ export const AuthGate: React.FC = () => {
               alt={`${BRAND_NAME} emblem`}
               className="w-10 h-10 rounded-2xl object-cover border border-white/25 shadow-md"
             />
-            <div className="leading-tight">
-              <p className="font-display text-lg font-bold text-white tracking-tight">
-                {BRAND_NAME}
-              </p>
-              <p className="text-[11px] font-medium text-white/75 tracking-wide">
-                VIT-AP Student Exchange
-              </p>
-            </div>
+            <p className="font-display text-lg font-bold text-white tracking-tight">
+              {BRAND_NAME}
+            </p>
           </div>
         </div>
 
-        <div className="relative z-10 p-6 sm:p-10 lg:p-12 max-w-xl space-y-5">
-          <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/12 text-xs font-medium text-white/90 backdrop-blur-xs">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Exclusive · @vitapstudent.ac.in</span>
-          </div>
+        <div className="relative z-10 p-6 sm:p-10 lg:p-12 max-w-xl space-y-4">
           <h1 className="font-display text-3xl sm:text-5xl font-bold text-white leading-[1.08] tracking-tight">
             Make Space For Something Better.
           </h1>
-          <p className="text-sm sm:text-base text-white/80 leading-relaxed">
+          <p className="text-sm sm:text-base text-white/85 leading-relaxed">
             Textbooks, calculators, hostel gear, cycles, and lab kits — shared exclusively inside
             the VIT-AP student community. Coordinate handoffs at MH-5, AB-1, or Rock Plaza
             privately without exposing your student email.
           </p>
-          <div className="pt-2 flex flex-wrap items-center gap-2 text-xs text-white/85">
-            <span className="px-3 py-1 rounded-full bg-white/10">Verified VIT-AP only</span>
-            <span className="px-3 py-1 rounded-full bg-white/10">Private 1-to-1 chats</span>
-            <span className="px-3 py-1 rounded-full bg-white/10">Campus handoff</span>
-          </div>
         </div>
       </div>
 
@@ -390,7 +373,7 @@ export const AuthGate: React.FC = () => {
             </form>
           ) : (
             <div className="bg-white rounded-[32px] p-7 sm:p-9 space-y-6 shadow-[0_14px_40px_rgba(12,14,12,0.06)]">
-              <div className="space-y-1.5">
+              <div>
                 <h2 className="font-display text-2xl font-bold text-[#0C0E0C]">
                   {mode === 'login'
                     ? 'Student sign in'
@@ -398,11 +381,6 @@ export const AuthGate: React.FC = () => {
                       ? 'Create student account'
                       : 'Reset password'}
                 </h2>
-                <p className="text-sm text-[#676F66]">
-                  Restricted strictly to verified{' '}
-                  <span className="font-mono text-xs text-[#0C0E0C]">@vitapstudent.ac.in</span>{' '}
-                  emails.
-                </p>
               </div>
 
               {/* Pill Mode Switcher */}
@@ -702,13 +680,6 @@ export const AuthGate: React.FC = () => {
                 </form>
               )}
 
-              <div className="pt-4 border-t border-[#ECEFE9] flex items-start gap-2.5 text-xs text-[#676F66]">
-                <ShieldCheck className="w-4 h-4 text-[#2D4728] shrink-0 mt-0.5" />
-                <span>
-                  Domain checks run on the server and database layer. Non-VIT-AP accounts are
-                  automatically rejected and student emails are never displayed publicly.
-                </span>
-              </div>
             </div>
           )}
         </div>
